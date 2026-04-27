@@ -27,6 +27,8 @@ extension LLMModel {
 
         // Prepare the prompt in chunks if larger than the prefill size
         while y.tokens.size > prefillStepSize {
+            // Parselet fork: cooperative cancel per chunk (F210 symmetry, Evaluate.swift:1287-1292).
+            try Task.checkCancellation()
             let input = y[.newAxis, ..<prefillStepSize]
             _ = self(input, cache: cache.isEmpty ? nil : cache, state: nil)
             eval(cache)
